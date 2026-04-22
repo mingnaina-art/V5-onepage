@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一图流生成器 V5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="panel header-panel">
+        <div>
+          <h1>一图流生成器 V5</h1>
+          <div class="muted">模板 + 样式 + 图片可调 + PNG 导出</div>
+        </div>
+        <span class="chip dark">V5</span>
+      </div>
+
+      <div class="panel button-row">
+        <button id="saveSnapshotBtn">存档当前版本</button>
+        <button id="exportPngBtn">导出 PNG</button>
+        <button id="exportJsonBtn">导出模板</button>
+        <label class="button-like">
+          导入模板
+          <input id="importJsonInput" type="file" accept="application/json" hidden />
+        </label>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="template">模板</button>
+        <button class="tab" data-tab="content">内容</button>
+        <button class="tab" data-tab="images">图片</button>
+        <button class="tab" data-tab="style">样式</button>
+        <button class="tab" data-tab="history">历史</button>
+      </div>
+
+      <div class="tab-panels">
+        <section class="tab-panel active" data-panel="template">
+          <div class="panel">
+            <div class="section-title">模板切换</div>
+            <div class="template-list" id="templateList"></div>
+          </div>
+          <div class="panel">
+            <div class="section-title">品牌设置</div>
+            <label>品牌显示名（备用）
+              <input id="brandLogoText" type="text" />
+            </label>
+            <label>上传品牌 Logo
+              <input id="brandLogoImage" type="file" accept="image/*" />
+            </label>
+            <label>项目标题
+              <input id="projectTitle" type="text" />
+            </label>
+            <label>副标题
+              <input id="projectSubtitle" type="text" />
+            </label>
+            <label>平台文字
+              <input id="projectPlatform" type="text" />
+            </label>
+            <label>品牌口号
+              <input id="brandSlogan" type="text" />
+            </label>
+          </div>
+        </section>
+
+        <section class="tab-panel" data-panel="content">
+          <div class="panel">
+            <div class="section-title">摘要与流程</div>
+            <label>项目摘要
+              <textarea id="projectSummary" rows="4"></textarea>
+            </label>
+            <label>流程条（用 / 分隔）
+              <input id="flowSteps" type="text" />
+            </label>
+          </div>
+          <div class="panel">
+            <div class="section-title">左侧信息</div>
+            <label>左侧标题
+              <input id="leftTitle" type="text" />
+            </label>
+            <label>左侧说明
+              <textarea id="leftContent" rows="5"></textarea>
+            </label>
+            <div id="leftMetricsEditor"></div>
+            <button id="addLeftMetricBtn" class="subtle-btn">添加左侧指标</button>
+          </div>
+          <div class="panel">
+            <div class="section-title">右侧结果</div>
+            <div id="rightMetricsEditor"></div>
+            <button id="addRightMetricBtn" class="subtle-btn">添加右侧结果</button>
+          </div>
+        </section>
+
+        <section class="tab-panel" data-panel="images">
+          <div class="panel">
+            <div class="section-title">背景 / KV</div>
+            <label>上传背景图 / KV
+              <input id="bgImageInput" type="file" accept="image/*" />
+            </label>
+            <label>整体图库（可多选）
+              <input id="galleryInput" type="file" accept="image/*" multiple />
+            </label>
+            <div class="gallery-mini" id="galleryMini"></div>
+          </div>
+          <div class="panel">
+            <div class="section-title">中间三图编辑</div>
+            <label>上传中间三张主图
+              <input id="mobileShotsInput" type="file" accept="image/*" multiple />
+            </label>
+            <div id="imageEditors"></div>
+          </div>
+        </section>
+
+        <section class="tab-panel" data-panel="style">
+          <div class="panel">
+            <div class="section-title">字体样式</div>
+            <label>标题字号
+              <input id="titleFontSize" type="range" min="24" max="54" step="1" />
+              <span class="inline-value" id="titleFontSizeValue"></span>
+            </label>
+            <label>正文字号
+              <input id="bodyFontSize" type="range" min="11" max="22" step="1" />
+              <span class="inline-value" id="bodyFontSizeValue"></span>
+            </label>
+            <label>标题颜色
+              <input id="titleColor" type="color" />
+            </label>
+            <label>正文字色
+              <input id="bodyColor" type="color" />
+            </label>
+            <label>标签字色
+              <input id="tagColor" type="color" />
+            </label>
+          </div>
+
+          <div class="panel">
+            <div class="section-title">背景样式</div>
+            <label>背景模式
+              <select id="backgroundMode">
+                <option value="gradient">渐变</option>
+                <option value="solid">纯色</option>
+                <option value="image">背景图</option>
+                <option value="image-overlay">背景图 + 蒙层</option>
+              </select>
+            </label>
+            <label>背景主色
+              <input id="bgColor1" type="color" />
+            </label>
+            <label>背景辅色
+              <input id="bgColor2" type="color" />
+            </label>
+            <label>背景透明度
+              <input id="bgOpacity" type="range" min="0" max="1" step="0.01" />
+              <span class="inline-value" id="bgOpacityValue"></span>
+            </label>
+            <label>背景模糊度
+              <input id="bgBlur" type="range" min="0" max="18" step="1" />
+              <span class="inline-value" id="bgBlurValue"></span>
+            </label>
+            <label>背景适配
+              <select id="bgFit">
+                <option value="cover">cover</option>
+                <option value="contain">contain</option>
+              </select>
+            </label>
+            <label>背景定位
+              <select id="bgPosition">
+                <option value="center center">居中</option>
+                <option value="top center">顶部</option>
+                <option value="bottom center">底部</option>
+                <option value="center left">左侧</option>
+                <option value="center right">右侧</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="panel">
+            <div class="section-title">卡片样式</div>
+            <label>卡片背景色
+              <input id="cardBg" type="color" />
+            </label>
+            <label>卡片透明度
+              <input id="cardOpacity" type="range" min="0.5" max="1" step="0.01" />
+              <span class="inline-value" id="cardOpacityValue"></span>
+            </label>
+            <label>卡片圆角
+              <input id="cardRadius" type="range" min="10" max="34" step="1" />
+              <span class="inline-value" id="cardRadiusValue"></span>
+            </label>
+            <label>卡片阴影
+              <input id="cardShadow" type="range" min="0" max="30" step="1" />
+              <span class="inline-value" id="cardShadowValue"></span>
+            </label>
+          </div>
+
+          <div class="panel">
+            <div class="section-title">画布模式</div>
+            <label class="toggle-line">
+              自适应高度
+              <input id="autoCanvas" type="checkbox" />
+            </label>
+            <label class="toggle-line">
+              固定 16:9 导出模式
+              <input id="fixedCanvas" type="checkbox" />
+            </label>
+          </div>
+        </section>
+
+        <section class="tab-panel" data-panel="history">
+          <div class="panel">
+            <div class="section-title">历史记录</div>
+            <div class="muted">保存在当前浏览器本地，可恢复或删除。</div>
+            <div id="historyList" class="history-list"></div>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <div class="preview-header panel">
+        <div>
+          <strong>实时预览</strong>
+          <div class="muted">支持自适应高度与固定 16:9 导出</div>
+        </div>
+      </div>
+      <div class="preview-shell">
+        <div id="previewCanvas" class="canvas"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
